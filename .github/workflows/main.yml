@@ -1,0 +1,38 @@
+name: Compilar mod
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descomprimir el zip del proyecto
+        run: |
+          ZIP=$(ls *.zip | head -n 1)
+          echo "Usando $ZIP"
+          mkdir proyecto
+          unzip -q "$ZIP" -d proyecto
+          ls proyecto
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.12.1
+
+      - name: Compilar
+        working-directory: proyecto
+        run: gradle build --no-daemon
+
+      - name: Guardar el .jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciudad-dormida
+          path: proyecto/build/libs/*.jar
